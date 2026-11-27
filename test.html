@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Тестирование Лабораторной №4</title>
+</head>
+<body style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px;">
+    <h2>Лабораторная работа №4 — Проверка Security</h2>
+
+    <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>1. Регистрация нового пользователя</h3>
+        <button onclick="registerUser()">Зарегистрировать (arina@test.com)</button>
+    </div>
+
+    <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px;">
+        <h3>2. Проверка защищенного запроса (GET)</h3>
+        <button onclick="getUsersWithoutAuth()">Запрос БЕЗ пароля</button>
+        <button onclick="getUsersWithAuth()">Запрос С паролем</button>
+    </div>
+
+    <h3>Результат ответа сервера:</h3>
+    <pre id="result" style="background: #f4f4f4; padding: 15px; border-radius: 5px; white-space: pre-wrap;"></pre>
+
+    <script>
+        // 1. Регистрация
+        async function registerUser() {
+            const data = {
+                name: "Арина",
+                email: "arina@test.com",
+                password: "123",
+                role: "ROLE_USER"
+            };
+
+            try {
+                const response = await fetch('http://localhost:8080/api/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const resultText = await response.text();
+                document.getElementById('result').innerText = "Статус: " + response.status + "\nОтвет:\n" + resultText;
+            } catch (error) {
+                document.getElementById('result').innerText = "Ошибка: " + error;
+            }
+        }
+
+        // 2. Запрос БЕЗ авторизации
+        async function getUsersWithoutAuth() {
+            try {
+                const response = await fetch('http://localhost:8080/api/users');
+                const resultText = await response.text();
+                document.getElementById('result').innerText = "Статус: " + response.status + " (Доступ запрещен)\nОтвет:\n" + resultText;
+            } catch (error) {
+                document.getElementById('result').innerText = "Ошибка: " + error;
+            }
+        }
+
+        // 3. Запрос С авторизацией (Basic Auth)
+        async function getUsersWithAuth() {
+            // Кодируем email:password в Base64 для Basic Auth
+            const credentials = btoa("arina@test.com:123");
+            try {
+                const response = await fetch('http://localhost:8080/api/users', {
+                    headers: { 'Authorization': 'Basic ' + credentials }
+                });
+                const resultText = await response.text();
+                document.getElementById('result').innerText = "Статус: " + response.status + " (Успешный вход!)\nОтвет:\n" + resultText;
+            } catch (error) {
+                document.getElementById('result').innerText = "Ошибка: " + error;
+            }
+        }
+    </script>
+</body>
+</html>
